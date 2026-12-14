@@ -37,7 +37,7 @@ export class DocumentsProcessor {
     // 2. Chunk the text into smaller, overlapping segments
     const chunks = await this.chunkerService.chunkText(rawText, 1000, 200);
 
-    // 3. Convert chunks into vectors using Ollama and store them in Qdrant
+    // 3. Convert chunks into vectors using OpenAI or Gemini embeddings and store them in Qdrant
     // We use the Prisma document ID as the Qdrant documentId
     await this.vectorizationService.storeChunks(chunks, document.id, userId);
 
