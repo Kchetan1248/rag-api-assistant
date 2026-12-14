@@ -51,7 +51,7 @@ export class VectorizationService {
     }));
 
     try {
-      // LangChain handles connecting to Qdrant, generating embeddings via Ollama, 
+      // LangChain handles connecting to Qdrant, generating embeddings via OpenAI or Gemini, 
       // and storing both the text and the vectors in one command!
       await QdrantVectorStore.fromTexts(
         chunks,

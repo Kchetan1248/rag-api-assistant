@@ -1,8 +1,8 @@
 {
-  "name": "ai-api-docs-assistant",
+  "name": "rag-api-assistant",
   "version": "1.0.0",
   "private": true,
-  "description": "Enterprise-grade AI API Documentation Assistant using RAG",
+  "description": "Self-hostable RAG assistant for API documentation: upload docs, ask questions, get grounded, streamed answers.",
   "workspaces": [
     "apps/*",
     "packages/*"
@@ -13,6 +13,10 @@
     "test": "npm run test --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present"
   },
-  "author": "",
-  "license": "ISC"
+  "author": "Chetan Kadam",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Kchetan1248/rag-api-assistant.git"
+  }
 }

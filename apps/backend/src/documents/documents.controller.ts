@@ -32,6 +32,7 @@ export class DocumentsController {
           cb(null, `${file.fieldname}-${uniqueSuffix}${extname(file.originalname)}`);
         },
       }),
+      limits: { fileSize: 10 * 1024 * 1024 }, // 10 MB
       fileFilter: (req, file, cb) => {
         if (!file.originalname.match(/\.(json|yaml|yml|md|pdf|csv|txt)$/i)) {
           return cb(new BadRequestException('Only documents are allowed!'), false);

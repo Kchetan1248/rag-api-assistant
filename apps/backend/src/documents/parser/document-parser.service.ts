@@ -26,7 +26,8 @@ export class DocumentParserService {
           return this.parseYaml(fileBuffer.toString('utf-8'));
         case '.md':
         case '.txt':
-          return fileBuffer.toString('utf-8'); // Markdown and TXT are already raw text
+        case '.csv':
+          return fileBuffer.toString('utf-8'); // Markdown, TXT and CSV are already raw text
         case '.pdf':
           return this.parsePdf(fileBuffer);
         default:

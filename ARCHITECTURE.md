@@ -20,7 +20,7 @@ The system is designed as a modern, decoupled **Monorepo** consisting of two mai
 - **Frontend**: A highly interactive, animated, glassmorphic user interface built with Next.js.
 - **Backend**: An orchestration layer built with NestJS that handles file parsing, database management, and LLM communication.
 - **Storage**: A dual-database layer using PostgreSQL (for relational data) and Qdrant (for vector embeddings).
-- **AI Engine**: A hybrid AI approach using local Ollama instances for embeddings and cloud APIs (Sarvam AI) for generation.
+- **AI Engine**: OpenAI or Google Gemini for embeddings (picked automatically from your API keys) and Sarvam AI for generation.
 
 [⬆ Back to Top](#-table-of-contents)
 
@@ -86,7 +86,7 @@ Powered by Prisma, PostgreSQL stores three primary models:
 Chunking is a critical step in the RAG pipeline. LLMs have limited context windows, so we cannot feed entire PDF books into the prompt. We must break the documents into smaller, searchable pieces.
 
 ### How Chunking Works
-1. **Parsing**: When a `.md`, `.json`, `.yaml`, or `.txt` file is uploaded, the backend reads it into a single raw text string.
+1. **Parsing**: When a `.md`, `.txt`, `.csv`, `.json`, `.yaml` or `.pdf` file (up to 10 MB) is uploaded, the backend reads it into a single raw text string.
 2. **RecursiveCharacterTextSplitter**: The backend uses LangChain's chunking algorithm to split the text.
    - **Chunk Size (1000 characters)**: The text is cut into blocks of roughly 1000 characters.
    - **Chunk Overlap (200 characters)**: To prevent a sentence from being cut in half (which destroys its meaning), each chunk overlaps with the previous one by 200 characters. This preserves the semantic context across chunk boundaries.
@@ -99,16 +99,16 @@ Chunking is a critical step in the RAG pipeline. LLMs have limited context windo
 
 Once a document is chunked, those text chunks are completely useless to a Vector Database until they are converted into mathematical arrays (Embeddings).
 
-### Embedding Model: `nomic-embed-text`
-- The system uses **Ollama** running locally to host the `nomic-embed-text` model.
-- **Why Nomic?**: It is an extremely fast, open-weights embedding model that generates high-quality vectors with a dimensionality of `768`.
-- **Privacy & Cost**: By running the embedding model locally via Ollama, sensitive document data is never sent to a third-party API (like OpenAI), and you incur absolutely zero cost for vectorizing massive documents.
+### Embedding Provider (chosen from your API keys)
+- If `OPENAI_API_KEY` is set, the backend uses OpenAI's **`text-embedding-3-small`**.
+- Otherwise, if `GEMINI_API_KEY` (or `GOOGLE_API_KEY`) is set, it uses Google's **`gemini-embedding-2`**.
+- The same provider is used for ingestion and for queries, so document vectors and question vectors always live in the same space. If you switch providers, re-upload your documents.
 
 ### The Vectorization Process
-1. The chunked text is sent to the local Ollama API.
-2. Ollama returns a 768-dimensional float array for each chunk.
-3. These arrays (along with the raw text payload and `documentId`) are saved into Qdrant.
-4. During a chat query, the user's question is *also* passed through `nomic-embed-text` to generate a vector, and Qdrant uses **Cosine Similarity** to find the closest matching document chunks.
+1. The chunked text is sent to the selected embedding API.
+2. The API returns a float vector for each chunk.
+3. These vectors (along with the raw text payload and `documentId`) are saved into Qdrant.
+4. During a chat query, the user's question is *also* embedded with the same model, and Qdrant uses **Cosine Similarity** to find the closest matching document chunks.
 
 [⬆ Back to Top](#-table-of-contents)
 
@@ -124,7 +124,7 @@ The final phase of the RAG pipeline is generating the human-readable answer.
 
 ### Prompt Orchestration
 Before sending the request to Sarvam, the backend builds a massive context string:
-1. It fetches the past 10 messages from PostgreSQL for **Chat Memory**.
+1. It fetches the conversation's previous messages from PostgreSQL for **Chat Memory**.
 2. It fetches the top 3 similar chunks from Qdrant for **Context Grounding**.
 3. It combines these into a System Prompt: *"Answer the user based ONLY on the following context..."*
 

@@ -4,3 +4,5 @@ dist
 .DS_Store
 *.log
 .next
+# Uploaded files (uploads go to the OS temp dir)
+apps/backend/uploads/
